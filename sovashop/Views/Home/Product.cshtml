@@ -1,0 +1,57 @@
+﻿@model sovashop.Models.Product
+@{
+    ViewBag.Title = Model.Title;
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-6">
+            <img src="@Model.ImageUrl" class="img-fluid rounded" alt="@Model.Title">
+        </div>
+        <div class="col-md-6">
+            <h2>@Model.Title</h2>
+            <p class="text-muted">@Model.ShortDesc</p>
+
+            <div class="mb-3">
+                @if (Model.HasDiscount)
+                {
+                    <div>
+                        <span class="price-original h5 mr-2">₱@Model.OldPrice?.ToString("N0")</span>
+                        <span class="text-danger h4 font-weight-bold">₱@Model.Price.ToString("N0")</span>
+                    </div>
+                }
+                else
+                {
+                    <div class="h4 font-weight-bold">₱@Model.Price.ToString("N0")</div>
+                }
+            </div>
+
+            <!-- ADD TO CART FORM ON PRODUCT DETAIL PAGE -->
+            <form method="post" action="@Url.Action("AddToCart", "Cart")" class="mb-3">
+                @Html.Hidden("productId", Model.Id)
+                @Html.Hidden("title", Model.Title)
+                @Html.Hidden("shortDesc", Model.ShortDesc)
+                @Html.Hidden("price", Model.Price)
+                @Html.Hidden("imageUrl", Model.ImageUrl)
+
+                <div class="form-group">
+                    <label for="quantity">Quantity:</label>
+                    <input type="number" name="quantity" value="1" min="1" max="10" class="form-control" style="width: 100px;">
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-cart-plus"></i> Add to Cart
+                </button>
+            </form>
+
+            <div class="product-features">
+                <h5>Features:</h5>
+                <ul>
+                    <li>Free shipping nationwide</li>
+                    <li>30-day return policy</li>
+                    <li>1-year warranty</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

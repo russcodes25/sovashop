@@ -1,0 +1,141 @@
+﻿@{
+    ViewBag.Title = "Product Details - Sova";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">Home</a></li>
+            <li class="breadcrumb-item"><a href="/Sneakers">Sneakers</a></li>
+            <li class="breadcrumb-item"><a href="/Sneakers/Puma">Puma</a></li>
+            <li class="breadcrumb-item active">Speedcat OG Sneakers Unisex</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-6">
+            <!-- Product Images -->
+            <div id="productCarousel" class="carousel slide" data-ride="carousel">
+                <div class="carousel-inner">
+                    <div class="carousel-item active">
+                        <img src="https://via.placeholder.com/500x500" class="d-block w-100" alt="Product Image">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <h2>Speedcat OG Sneakers Unisex</h2>
+            <div class="d-flex align-items-center mb-3">
+                <span class="h4 text-danger mb-0">₱5,000</span>
+                <span class="price-original ml-2">₱5,900</span>
+                <span class="discount-badge badge ml-2">20% off</span>
+            </div>
+
+            <!-- Size Selection -->
+            <div class="mb-4">
+                <h6>Size</h6>
+                <div class="d-flex flex-wrap">
+                    @foreach (var size in new[] { "5", "5.5", "6", "6.5", "7", "8", "9.5", "10", "10.5", "11", "12", "13" })
+                    {
+                        <button class="btn btn-outline-secondary m-1 size-btn" data-size="@size">@size</button>
+                    }
+                </div>
+            </div>
+
+            <!-- Color Selection -->
+            <div class="mb-4">
+                <h6>Choose Colors</h6>
+                <div class="d-flex">
+                    <div class="color-option rounded-circle bg-danger mr-2" style="width: 30px; height: 30px;"></div>
+                    <div class="color-option rounded-circle bg-primary mr-2" style="width: 30px; height: 30px;"></div>
+                    <div class="color-option rounded-circle bg-dark mr-2" style="width: 30px; height: 30px;"></div>
+                </div>
+            </div>
+
+            <!-- Stock Alert -->
+            <div class="alert alert-warning mb-3">
+                <i class="fas fa-exclamation-triangle"></i>
+                Only 12 items left! Don't miss it.
+            </div>
+
+            <!-- Add to Cart -->
+            <div class="mb-4">
+                <div class="input-group mb-2" style="width: 150px;">
+                    <div class="input-group-prepend">
+                        <button class="btn btn-outline-secondary" type="button">-</button>
+                    </div>
+                    <input type="text" class="form-control text-center" value="1">
+                    <div class="input-group-append">
+                        <button class="btn btn-outline-secondary" type="button">+</button>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-lg btn-block">Add to Cart</button>
+            </div>
+
+            <!-- Shipping Info -->
+            <div class="card">
+                <div class="card-body">
+                    <h6><i class="fas fa-shipping-fast"></i> Shipping</h6>
+                    <p class="mb-1">Free shipping</p>
+                    <small class="text-muted">Arrives December 20</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Reviews -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <h4>Customer Reviews</h4>
+            <div class="d-flex border-bottom pb-2 mb-3">
+                <button class="btn btn-link font-weight-bold">All Reviews</button>
+                <button class="btn btn-link">Images</button>
+            </div>
+
+            <!-- Review Item -->
+            <div class="media mb-4">
+                <div class="media-body">
+                    <div class="d-flex justify-content-between">
+                        <h6 class="mt-0">D*****B********</h6>
+                        <small class="text-muted">Nov 29, 2025</small>
+                    </div>
+                    <div class="mb-2">
+                        <span class="text-warning">★★★★★</span>
+                    </div>
+                    <p>I'm very happy and satisfied</p>
+                    <small class="text-muted">Size: 7 | Color: Red</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        // Size selection
+        $('.size-btn').click(function() {
+            $('.size-btn').removeClass('btn-primary').addClass('btn-outline-secondary');
+            $(this).removeClass('btn-outline-secondary').addClass('btn-primary');
+        });
+
+        // Color selection
+        $('.color-option').click(function() {
+            $('.color-option').css('border', 'none');
+            $(this).css('border', '2px solid #007bff');
+        });
+
+        // Quantity controls
+        $('.input-group .btn').click(function() {
+            var input = $(this).closest('.input-group').find('input');
+            var currentVal = parseInt(input.val());
+
+            if ($(this).text() === '+') {
+                input.val(currentVal + 1);
+            } else if ($(this).text() === '-' && currentVal > 1) {
+                input.val(currentVal - 1);
+            }
+        });
+    </script>
+}

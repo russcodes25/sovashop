@@ -1,0 +1,206 @@
+﻿@model sovashop.Models.CartViewModel
+@{
+    ViewBag.Title = "Your Cart - SovaShop";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4 checkout-container">
+    <div class="row">
+        <!-- Cart Items Section -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h4 class="mb-0"><i class="fas fa-shopping-cart text-primary"></i> Your Shopping Cart</h4>
+                </div>
+                <div class="card-body">
+                    @if (Model.CartItems.Any())
+                    {
+                        foreach (var cartItem in Model.CartItems)
+                        {
+                            <div class="cart-item row align-items-center border-bottom pb-3 mb-3">
+                                <div class="col-md-2">
+                                    <img src="@cartItem.ImageUrl" alt="@cartItem.Title"
+                                         class="img-fluid rounded" style="height: 80px; object-fit: cover;">
+                                </div>
+                                <div class="col-md-4">
+                                    <h6 class="mb-1 font-weight-bold">@cartItem.Title</h6>
+                                    <p class="text-muted small mb-0">@cartItem.ShortDesc</p>
+                                </div>
+                                <div class="col-md-2">
+                                    <strong class="text-success">₱@cartItem.Price.ToString("N0")</strong>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="input-group input-group-sm">
+                                        <form method="post" action="@Url.Action("UpdateQuantity", "Cart")" class="d-flex">
+                                            @Html.Hidden("productId", cartItem.ProductId)
+                                            <input type="number" name="quantity" value="@cartItem.Quantity"
+                                                   min="1" max="10" class="form-control" style="width: 70px;">
+                                            <button type="submit" class="btn btn-outline-primary btn-sm ml-1">
+                                                <i class="fas fa-sync-alt"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <strong class="text-primary">₱@cartItem.TotalPrice.ToString("N0")</strong>
+                                </div>
+                                <div class="col-md-1">
+                                    <form method="post" action="@Url.Action("RemoveItem", "Cart")">
+                                        @Html.Hidden("productId", cartItem.ProductId)
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-5">
+                            <i class="fas fa-shopping-cart fa-4x text-muted mb-3"></i>
+                            <h4 class="text-muted">Your cart is empty</h4>
+                            <p class="text-muted mb-4">Discover amazing products and add them to your cart</p>
+                            <a href="/" class="btn btn-primary btn-lg">
+                                <i class="fas fa-shopping-bag"></i> Start Shopping
+                            </a>
+                        </div>
+                    }
+
+                    @if (Model.CartItems.Any())
+                    {
+                        <div class="text-right mt-4">
+                            <form method="post" action="@Url.Action("ClearCart", "Cart")" class="d-inline">
+                                <button type="submit" class="btn btn-outline-danger mr-2">
+                                    <i class="fas fa-trash"></i> Clear Cart
+                                </button>
+                            </form>
+                            <a href="/" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left"></i> Continue Shopping
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Summary Section - IMPROVED -->
+        <div class="col-lg-4">
+            <div class="card order-summary-card">
+                <div class="summary-header text-center py-3">
+                    <h5 class="mb-0"><i class="fas fa-receipt"></i> ORDER SUMMARY</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Items Count -->
+                    <div class="text-center mb-3">
+                        <span class="badge badge-primary badge-pill px-3 py-2">
+                            <i class="fas fa-box"></i> @Model.TotalItems Item@(Model.TotalItems != 1 ? "s" : "")
+                        </span>
+                    </div>
+
+                    <!-- Price Breakdown -->
+                    <div class="price-breakdown mb-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="font-weight-bold">Subtotal:</span>
+                            <strong class="text-dark">₱@Model.Subtotal.ToString("N0")</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Shipping:</span>
+                            <span class="text-success font-weight-bold">FREE</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Tax:</span>
+                            <span class="text-muted">₱0</span>
+                        </div>
+                    </div>
+
+                    <!-- Total Section -->
+                    <div class="total-section py-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0 text-dark">TOTAL:</h5>
+                            <h4 class="mb-0 text-primary">₱@Model.Total.ToString("N0")</h4>
+                        </div>
+                    </div>
+
+                    <!-- Checkout Button -->
+                    @if (Model.CartItems.Any())
+                    {
+                        <a href="@Url.Action("Checkout", "Cart")" class="btn checkout-btn btn-block py-3 mt-3">
+                            <i class="fas fa-lock"></i> PROCEED TO CHECKOUT
+                        </a>
+                    }
+                    else
+                    {
+                        <button class="btn checkout-btn btn-block py-3 mt-3" disabled>
+                            <i class="fas fa-lock"></i> PROCEED TO CHECKOUT
+                        </button>
+                    }
+
+                    <!-- Security Badge -->
+                    <div class="text-center mt-3">
+                        <small class="text-muted">
+                            <i class="fas fa-shield-alt text-success"></i>
+                            <strong>Secure checkout</strong> - Your information is safe with us
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trust Badges -->
+            <div class="card trust-badges mt-3">
+                <div class="card-body text-center py-3">
+                    <div class="row">
+                        <div class="col-4 feature-badge">
+                            <i class="fas fa-shipping-fast fa-2x mb-2"></i>
+                            <p class="small mb-0 font-weight-bold">Free Shipping</p>
+                        </div>
+                        <div class="col-4 feature-badge">
+                            <i class="fas fa-shield-alt fa-2x mb-2"></i>
+                            <p class="small mb-0 font-weight-bold">Secure Payment</p>
+                        </div>
+                        <div class="col-4 feature-badge">
+                            <i class="fas fa-truck fa-2x mb-2"></i>
+                            <p class="small mb-0 font-weight-bold">Fast Delivery</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Support Info -->
+            <div class="card mt-3">
+                <div class="card-body text-center">
+                    <i class="fas fa-headset text-primary fa-2x mb-2"></i>
+                    <h6 class="mb-1">Need Help?</h6>
+                    <p class="small text-muted mb-1">We're here to assist you</p>
+                    <a href="tel:+631234567890" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-phone"></i> Call Support
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add CSS -->
+@section styles {
+    <link href="~/Content/css/checkout.css" rel="stylesheet" />
+}
+
+@section scripts {
+    <script>
+        // Auto-update cart count
+        function updateCartCount() {
+            $.get('/Cart/GetCartCount', function(count) {
+                $('.cart-badge').text(count);
+            });
+        }
+
+        // Update count after quantity changes
+        $(document).on('submit', 'form[action*="UpdateQuantity"], form[action*="RemoveItem"], form[action*="ClearCart"]', function() {
+            setTimeout(updateCartCount, 500);
+        });
+
+        // Initial update
+        updateCartCount();
+    </script>
+}

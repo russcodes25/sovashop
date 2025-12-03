@@ -1,0 +1,191 @@
+﻿@model sovashop.Models.CheckoutViewModel
+@{
+    ViewBag.Title = "Checkout - SovaShop";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h4 class="mb-0"><i class="fas fa-shipping-fast"></i> Shipping Information</h4>
+                </div>
+                <div class="card-body">
+                    @using (Html.BeginForm("ProcessCheckout", "Cart", FormMethod.Post, new { @class = "needs-validation", novalidate = "novalidate" }))
+                    {
+                        @Html.AntiForgeryToken()
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="FullName" class="form-label">Full Name *</label>
+                                @Html.TextBoxFor(m => m.FullName, new { @class = "form-control", required = "required", placeholder = "Enter your full name" })
+                                @Html.ValidationMessageFor(m => m.FullName, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="Email" class="form-label">Email *</label>
+                                @Html.TextBoxFor(m => m.Email, new { @class = "form-control", type = "email", required = "required", placeholder = "your@email.com" })
+                                @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="Phone" class="form-label">Phone Number *</label>
+                                @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", required = "required", placeholder = "+63 912 345 6789" })
+                                @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="PaymentMethod" class="form-label">Payment Method *</label>
+                                @Html.DropDownListFor(m => m.PaymentMethod, new SelectList(Model.PaymentMethods),
+                                    "Select Payment Method", new { @class = "form-control", required = "required" })
+                                @Html.ValidationMessageFor(m => m.PaymentMethod, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="Address" class="form-label">Address *</label>
+                            @Html.TextBoxFor(m => m.Address, new { @class = "form-control", required = "required", placeholder = "Street address, Building, House No." })
+                            @Html.ValidationMessageFor(m => m.Address, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="City" class="form-label">City *</label>
+                                @Html.TextBoxFor(m => m.City, new { @class = "form-control", required = "required", placeholder = "Manila" })
+                                @Html.ValidationMessageFor(m => m.City, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="PostalCode" class="form-label">Postal Code *</label>
+                                @Html.TextBoxFor(m => m.PostalCode, new { @class = "form-control", required = "required", placeholder = "1000" })
+                                @Html.ValidationMessageFor(m => m.PostalCode, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                        <div class="form-check mb-3">
+                            <input type="checkbox" class="form-check-input" id="terms" required>
+                            <label class="form-check-label" for="terms">
+                                I agree to the <a href="#">Terms and Conditions</a> and <a href="#">Privacy Policy</a>
+                            </label>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="@Url.Action("Index", "Cart")" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Cart
+                            </a>
+                            <button type="submit" class="btn checkout-btn btn-lg">
+                                <i class="fas fa-lock"></i> Place Order - ₱@Model.Cart.Total.ToString("N0")
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Summary Sidebar -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-header checkout-summary">
+                    <h5 class="mb-0 text-white"><i class="fas fa-receipt"></i> ORDER SUMMARY</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Items Count -->
+                    <div class="text-center mb-3">
+                        <span class="badge badge-primary badge-pill px-3 py-2">
+                            <i class="fas fa-box"></i> @Model.Cart.TotalItems Item@(Model.Cart.TotalItems != 1 ? "s" : "")
+                        </span>
+                    </div>
+
+                    <!-- Cart Items -->
+                    <div class="mb-3">
+                        <h6>Order Items:</h6>
+                        @foreach (var item in Model.Cart.CartItems)
+                        {
+                            <div class="d-flex justify-content-between align-items-center mb-2 border-bottom pb-2">
+                                <div>
+                                    <small class="font-weight-bold">@item.Title</small>
+                                    <br>
+                                    <small class="text-muted">Qty: @item.Quantity × ₱@item.Price.ToString("N0")</small>
+                                </div>
+                                <small class="font-weight-bold text-primary">₱@item.TotalPrice.ToString("N0")</small>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Pricing Breakdown -->
+                    <div class="price-breakdown mb-3 p-3 bg-light rounded">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="font-weight-bold">Subtotal:</span>
+                            <strong class="text-dark">₱@Model.Cart.Subtotal.ToString("N0")</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Shipping:</span>
+                            <span class="text-success font-weight-bold">FREE</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Tax:</span>
+                            <span class="text-muted">₱0</span>
+                        </div>
+                    </div>
+
+                    <!-- Total Section -->
+                    <div class="total-section py-3 border-top">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0 text-dark">TOTAL:</h5>
+                            <h4 class="mb-0 text-primary">₱@Model.Cart.Total.ToString("N0")</h4>
+                        </div>
+                    </div>
+
+                    <!-- Security Badge -->
+                    <div class="text-center mt-3">
+                        <small class="text-muted">
+                            <i class="fas fa-shield-alt text-success"></i>
+                            <strong>Secure checkout</strong> - 256-bit SSL encryption
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trust Badges -->
+            <div class="card mt-3 border-success">
+                <div class="card-body text-center">
+                    <div class="row">
+                        <div class="col-4">
+                            <i class="fas fa-shipping-fast text-primary fa-2x mb-2"></i>
+                            <p class="small mb-0 font-weight-bold">Free Shipping</p>
+                        </div>
+                        <div class="col-4">
+                            <i class="fas fa-shield-alt text-success fa-2x mb-2"></i>
+                            <p class="small mb-0 font-weight-bold">Secure Payment</p>
+                        </div>
+                        <div class="col-4">
+                            <i class="fas fa-truck text-info fa-2x mb-2"></i>
+                            <p class="small mb-0 font-weight-bold">Fast Delivery</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        // Form validation
+        (function () {
+            'use strict';
+            window.addEventListener('load', function () {
+                var forms = document.getElementsByClassName('needs-validation');
+                var validation = Array.prototype.filter.call(forms, function (form) {
+                    form.addEventListener('submit', function (event) {
+                        if (form.checkValidity() === false) {
+                            event.preventDefault();
+                            event.stopPropagation();
+                        }
+                        form.classList.add('was-validated');
+                    }, false);
+                });
+            }, false);
+        })();
+    </script>
+}
